@@ -4,8 +4,8 @@
 
 ## ขอบเขตและหลักฐานภายใน
 
-- Candidate 2.2.0 ปรับ VERSION, สอง manifests, registry และ Claude catalog ให้ตรงกัน; registry ยังมี 15 Skills แต่ละรายการเป็น 1.0.0 และยัง **NOT ACTIVATED**
-- ไม่แก้ Skill payload/registry; งานนี้เพิ่ม trusted updater distribution และคู่มือ โดย runtime ไม่ self-update จาก candidate payload
+- [v2.2.0](https://github.com/Suppacha/team-engineering-skills-plugin/releases/tag/v2.2.0) เผยแพร่แล้ว ส่วน 2.3.0 เพิ่ม [UI Journey Review v0.3.0](https://github.com/OffloopHQ/ui-journey-review/tree/v0.3.0) รวมเป็น 16 Skills
+- ตรวจ release ที่อนุมัติแล้วบน `stable` และตรวจแหล่งที่มาของสกิลในแชตใหม่แยกกัน การอัปเดตปลั๊กอินไม่เปลี่ยน runtime ของ updater
 - ยังไม่ได้ทดสอบติดตั้ง/อัปเดตแบบ interactive ในทั้งสี่ Tool และไม่ได้พิสูจน์การอ่านจบภายในห้านาทีกับผู้ใช้จริง
 - ไม่มีหลักฐานการ import ชุดทีมเข้า ChatGPT Workspace, ไม่มี Claude shared link และไม่มี ZIP ราย Skill สำหรับ Claude ใน deliverable นี้ จึงระบุเงื่อนไขก่อนทำขั้นตอนแทนการรับรองว่าเปิดใช้แล้ว
 - คู่มือ Markdown แบ่ง Quick Start และสี่ Tool ให้ความยาวประมาณหนึ่งหน้าต่อส่วน; จำนวนหน้าพิมพ์ขึ้นกับฟอนต์/renderer ไม่ใช่ PDF ที่ล็อก pagination
@@ -29,7 +29,7 @@
 
 ## อย่าปะปน version สามประเภท
 
-Candidate นี้เปลี่ยน **ปลั๊กอิน 2.1.0 → 2.2.0** โดย Skill ทั้ง 15 รายการยังเป็น 1.0.0 และ hash เดิม; ไม่ได้แปลว่า Skill มี version 2.2.0 และยังไม่ใช่ active rollout
+**ปลั๊กอิน 2.2.0 → 2.3.0** เพิ่มสกิลหนึ่งรายการ อีก 15 รายการยังเป็น 1.0.0 และใช้ hash เดิม ตรวจรุ่นของแต่ละสกิลใน registry
 `codex --version` / `claude --version` บอกรุ่น client อีกชุดหนึ่ง
 
 ให้ผู้ดูแลประกาศ plugin version, commit/ref, skill versions ที่เปลี่ยน และช่องทางติดตั้งที่อนุมัติทุกครั้ง เวอร์ชันเท่ากันแต่อยู่คนละ commit อาจมีเนื้อหาต่างกัน โดยเฉพาะ pilot; ต้องเทียบหลักฐานเพิ่ม

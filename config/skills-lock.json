@@ -137,6 +137,17 @@
       "modifications": "Maintained as a canonical first-party skill in this repository."
     },
     {
+      "name": "ui-journey-review",
+      "ownership": "Third-party",
+      "license": "MIT",
+      "source": "https://github.com/OffloopHQ/ui-journey-review",
+      "revision": "15649349d4b14f77968037a5a8e5250ce8fd3dbe",
+      "vendored": true,
+      "attribution": "BIAsia",
+      "notice": {"copyright": "Copyright (c) 2026 BIAsia", "license_file": "LICENSE.txt"},
+      "modifications": "Thai and English review triggers, team evidence guidance, implicit invocation, UTF-8 CLI output and license files added. Mona Sans is bundled unmodified under SIL OFL-1.1 (see skills/ui-journey-review/scripts/OFL.txt), copied with exports."
+    },
+    {
       "name": "variant-analysis",
       "notice": {"license_url": "https://creativecommons.org/licenses/by-sa/4.0/"},
       "ownership": "Third-party",

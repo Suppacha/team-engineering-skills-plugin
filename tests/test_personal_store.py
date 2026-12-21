@@ -150,11 +150,11 @@ class SnapshotTests(unittest.TestCase):
             else:
                 shutil.copytree(source, self.snapshot / name)
         shutil.copy2(ROOT / "LICENSE", self.snapshot / "LICENSE")
-        self.candidate = Candidate("2.2.0", SHA, {})
+        self.candidate = Candidate("2.3.0", SHA, {})
 
     def test_valid_snapshot_returns_registry(self):
         registry = validate_snapshot(self.snapshot, self.candidate)
-        self.assertEqual(registry["version"], "2.2.0")
+        self.assertEqual(registry["version"], "2.3.0")
 
     def test_tampered_snapshot_is_rejected(self):
         target = self.snapshot / "plugins/team-engineering-skills/standards/security.md"
@@ -257,8 +257,8 @@ class GitStagingTests(unittest.TestCase):
             store = Store(self.base / "updater", run=local_transport)
             # Match the public installer's frozen executable binding, including
             # package-manager PATH entries that are symlinks on macOS.
-            staged = store.stage(Candidate("2.2.0", self.sha, {}), _absolute_executable("git", "git"))
-        self.assertEqual((staged / "plugins/team-engineering-skills/VERSION").read_text(), "2.2.0\n")
+            staged = store.stage(Candidate("2.3.0", self.sha, {}), _absolute_executable("git", "git"))
+        self.assertEqual((staged / "plugins/team-engineering-skills/VERSION").read_text(), "2.3.0\n")
         remote_calls = [call for call, _env in calls if "remote" in call]
         self.assertTrue(any("https://github.com/Suppacha/team-engineering-skills-plugin.git" in call
                             for call in remote_calls))

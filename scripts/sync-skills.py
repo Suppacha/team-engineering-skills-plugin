@@ -363,7 +363,9 @@ def sync() -> None:
     source_dirs = []
     for skill in skills:
         name = skill["name"]
-        if skill["source"] == REPOSITORY_OWNED_SOURCE:
+        # Preserve reviewed adaptations and redistribution licenses in vendored
+        # snapshots. Their upstream URL and commit remain in the license ledger.
+        if skill["source"] == REPOSITORY_OWNED_SOURCE or skill.get("vendored") is True:
             source_dir = destination_root / name
             source_parent = destination_root.resolve()
         else:

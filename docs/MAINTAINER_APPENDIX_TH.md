@@ -5,10 +5,10 @@
 คำสั่ง CLI เดิมขึ้นกับรุ่นของ client; ถ้าไม่รองรับให้ใช้แนวทางในคู่มือใหม่ อย่าเดาคำสั่งทดแทน
 ข้อความสถานะ unverified ด้านล่างเป็นบันทึกเดิม ไม่ใช่ผล CI ล่าสุด; ตรวจ PR ที่ commit ที่จะส่งจริง
 
-Owner: Suppacha · Candidate version: 2.2.0 · **NOT ACTIVATED** · Repository นี้เป็น **public**:
+Owner: Suppacha · Candidate version: 2.3.0 · **NOT ACTIVATED** · Repository นี้เป็น **public**:
 [Suppacha/team-engineering-skills-plugin](https://github.com/Suppacha/team-engineering-skills-plugin)
 
-ทีมใช้มาตรฐานและ 15 skills ชุดเดียวกัน แต่ละคนเลือก Codex หรือ Claude Code
+ทีมใช้มาตรฐานและ 16 skills ชุดเดียวกัน แต่ละคนเลือก Codex หรือ Claude Code
 และใช้บัญชีที่องค์กรอนุมัติของตนเอง ไม่มีการแชร์บัญชีหรือเลือก/สลับผู้ให้บริการอัตโนมัติ
 ระบบช่วยเลือก skill ตามงานใน client ที่เปิดอยู่ ไม่รับประกันว่า model จะเลือกถูกทุกครั้ง
 
@@ -29,28 +29,16 @@ Owner: Suppacha · Candidate version: 2.2.0 · **NOT ACTIVATED** · Repository �
 Trace ตัวอย่างสมมติคือ `REQ-001 → UC-001 → UI-001 → TS-001 → TC-001`.
 Template และตัวอย่าง appointment booking ใน package สร้างใหม่ทั้งหมด ไม่ใช่ข้อมูลจากเอกสารอ้างอิง
 
+เมื่อมีระบบทดสอบแล้ว ใช้ `ui-journey-review` ตรวจหน้าจอจริงเทียบกับ `UI-001` และกรณีลองใหม่
+แยกสิ่งที่เห็นจากข้อกำหนดและบันทึกช่องว่างใน `REVIEW.md` ตัวสร้างแผนผังต้องมี Python 3.10+
+และภาพจริงทั้ง Light/Dark ภาพหน้าจอเพียงอย่างเดียวไม่ยืนยันผลการทดสอบทั้งขั้นตอน
+
 ## 1. ติดตั้ง plugin
 
-Codex ที่รองรับ plugin CLI (ตรวจ `codex plugin --help` ก่อน):
-
-```sh
-codex plugin marketplace add Suppacha/team-engineering-skills-plugin --ref main
-codex plugin add team-engineering-skills@team-engineering-skills-marketplace
-```
-
-เปิด task/session ใหม่หลังติดตั้ง หรือใช้ Plugins UI / `/plugins` ที่รองรับ
-ไม่ใช่ทุกหน้าจอ ChatGPT จะรองรับวิธีนี้
-
-Claude Code:
-
-```sh
-claude plugin marketplace add Suppacha/team-engineering-skills-plugin
-claude plugin install team-engineering-skills@team-engineering-skills-marketplace
-```
-
-จากนั้นใช้ `/reload-plugins` ใน Claude Code
-คำสั่ง GitHub ใช้ได้หลังเผยแพร่ source แล้ว; สำหรับ pilot ให้ใช้ path ของ ZIP ที่แตกแล้วแทนชื่อ repo
-การใช้ `main` ติดตาม branch ได้ แต่ rollout ที่ต้องทำซ้ำควรใช้ release/ref ที่ owner ตรวจและอนุมัติแล้ว
+ใช้ [คู่มือติดตั้ง Codex Desktop Personal](PERSONAL_AUTO_UPDATE_TH.md) หรือ
+[ขั้นตอน Claude Code บน stable](AUTO_UPDATE_ADMIN_TH.md) ตามเครื่องมือที่ใช้
+ตรวจรายการที่ติดตั้งไว้ก่อน เพื่อป้องกันการเพิ่ม marketplace ซ้ำจาก ZIP หรือ branch อื่น
+จากนั้นเปิดแชตใหม่ใน Codex หรือใช้ `/reload-plugins` ใน Claude Code
 
 ## 2. เปิดใช้นโยบายใน project
 
@@ -113,7 +101,7 @@ category/skill ที่ตรงกัน ผลลัพธ์เขียน 
 
 ### Manual discovery สำหรับ workflow ใหม่
 
-สถานะ candidate 2.2.0: scenario ด้านล่างเป็นข้อมูลสมมติและ **ยังไม่ผ่านการยืนยันกับ live client**.
+สถานะ candidate 2.3.0: scenario ด้านล่างเป็นข้อมูลสมมติและ **ยังไม่ผ่านการยืนยันกับ live client**.
 ให้รันแยกใน Codex และ Claude Code หลังติดตั้ง แล้วบันทึก client/version และผลที่สังเกตจริง
 
 1. `วิเคราะห์ requirement สำหรับระบบนัดหมายสมมติ แยกข้อมูลยืนยัน สมมติฐาน business rules และ acceptance criteria`

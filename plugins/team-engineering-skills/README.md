@@ -1,9 +1,15 @@
 # Team Engineering Skills
 
-`team-engineering-skills` candidate version `2.2.0` is the plugin delivered by the
-`team-engineering-skills-marketplace` marketplace. It bundles 15 approved,
+`team-engineering-skills` candidate version `2.3.0` is the plugin delivered by the
+`team-engineering-skills-marketplace` marketplace. It bundles 16 approved,
 licensed engineering workflows for quality, security, platform, frontend, and
 incident work.
+
+Version 2.3 adds `ui-journey-review` from OffloopHQ v0.3.0. Ask for an interactive
+map of an implemented feature with real screenshots, decisions and retries.
+Use an authorized test environment and sanitized data. The local viewer requires
+Python 3.10+ and real light/dark captures per screen. Record unavailable states
+as gaps. Review the export for private data before sharing it.
 
 Version 2.1 added standalone `requirement-analysis`,
 `ui-design-specification`, and `test-case-design` workflows. Their templates
@@ -41,6 +47,7 @@ claude plugin uninstall team-engineering-skills@team-engineering-skills-marketpl
 The bundled skills are available for automatic invocation when a request fits a
 skill's documented workflow. Use the repository-level `docs/SMOKE_TESTS.md`
 prompts to confirm discovery after installation.
+Check which source was selected if you have a standalone copy of the same skill.
 
 See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for upstream attribution
 and license information.
