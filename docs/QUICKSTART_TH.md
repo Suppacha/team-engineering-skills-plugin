@@ -1,12 +1,16 @@
 # Quick Start — Team Engineering Skills
 
-สำหรับสมาชิกทีม: อ่านตารางนี้แล้วข้ามไปเฉพาะ Tool ที่ใช้ สถานะ candidate 2.2.0 **ยังไม่เปิดใช้งานและ pilot ยัง NOT RUN**. เส้นทาง Codex เป็นตัวอัปเดตที่ทีมดูแล ไม่ใช่ native Codex auto-update; company Workspace พักไว้
+อ่านตารางนี้แล้วข้ามไปเฉพาะเครื่องมือที่ใช้ ทีมเผยแพร่ [v2.2.0](https://github.com/Suppacha/team-engineering-skills-plugin/releases/tag/v2.2.0) แล้ว รุ่น 2.3.0 เพิ่ม UI Journey Review ใช้ได้เมื่อเครื่องได้รับรุ่นนี้จาก `stable` และเปิดแชตใหม่ ผลทดสอบบนเครื่องสมาชิกยัง **NOT RUN** และ company Workspace พักไว้
+
+**ลองกับ Codex Desktop Personal หรือ Claude Code** เมื่อใช้ปลั๊กอิน 2.3.0 แล้ว ลองสั่งว่า “ช่วยทำแผนผังขั้นตอนจองนัดจากหน้าจอจริง รวมกรณีเลือกเวลาไม่ได้และลองใหม่” AI เลือกสกิลตามงานได้โดยไม่ต้องระบุชื่อ ถ้ามีสกิลชื่อเดียวกันอยู่ในเครื่อง ให้ตรวจว่า AI เลือกตัวที่มากับปลั๊กอินทีมก่อนสรุปว่าอัปเดตสำเร็จ
+
+เตรียมระบบทดสอบและข้อมูลสมมติ ตัวสร้างแผนผังใช้ Python 3.10+ และภาพจริงทั้ง Light และ Dark ของแต่ละหน้าจอ หากขาดภาพให้บันทึกข้อจำกัด ตรวจข้อมูลส่วนตัวในภาพก่อนแชร์ทุกครั้ง
 
 | Tool | ติดตั้งครั้งแรก | เปลี่ยนเครื่อง | Skill Update | วิธีเช็ค Version |
 | --- | --- | --- | --- | --- |
 | ChatGPT | ติดตั้งจาก Personal/Shared marketplace ที่ผู้ดูแลอนุมัติ | ติดตั้งใหม่ตามบัญชี/สิทธิ์ | ตามช่องทางที่ผู้แชร์ประกาศ | ดู Installed/details แล้วเปิดแชตใหม่ |
 | Codex | หลัง release + pilot ผ่าน ให้ติดตั้ง updater หนึ่งครั้งต่อผู้ใช้ OS/เครื่อง | ติดตั้ง updater ใหม่ | ทีมตรวจเมื่อ logon และทุก 4 ชั่วโมง | `status` ดู installed; เปิดแชตใหม่เพื่อพิสูจน์ loaded |
-| Claude | ใช้ shared Skill หรือ ZIP ราย Skillที่ผู้ดูแลให้ | ติดตั้ง/อัปโหลดใหม่ตามบัญชี | shared Skill ตามผู้แชร์; ZIP ต้องรับใหม่ | ดู Skill details; อย่าเดาจากวันที่ |
+| Claude | ใช้ shared Skill หรือ ZIP ราย Skill ที่ผู้ดูแลให้ | ติดตั้ง/อัปโหลดใหม่ตามบัญชี | shared Skill ตามผู้แชร์; ZIP ต้องรับใหม่ | ดู Skill details; อย่าเดาจากวันที่ |
 | Claude Code | เพิ่ม stable marketplace และ plugin ต่อผู้ใช้ OS | ติดตั้งใหม่ | เปิด third-party auto-update; reload/session ใหม่ | `claude plugin list --json` + loaded evidence |
 
 `installed` คือรุ่นบนดิสก์, `loaded` คือรุ่นที่ session ใหม่ใช้จริง, `package` คือปลั๊กอิน, `Skill` คือแต่ละทักษะ และ `project snapshot` (`AGENTS.md`, `CLAUDE.md`, `.team-ai`) ไม่ถูกแก้อัตโนมัติ

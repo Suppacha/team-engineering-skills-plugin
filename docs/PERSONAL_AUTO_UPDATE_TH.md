@@ -1,6 +1,8 @@
 # ติดตั้งตัวอัปเดต Codex Desktop Personal
 
-> **ยังไม่เปิดใช้งาน:** candidate 2.2.0 ยังไม่มี protected release และ pilot จริง เอกสารนี้ใช้หลังผู้ดูแลส่ง ZIP updater ที่ตรวจ checksum แล้วเท่านั้น นี่คือ **team-managed auto-update ไม่ใช่ native Codex auto-update** และไม่รับรอง CLI/IDE เป็น work surface
+> ทีมเผยแพร่ [v2.2.0](https://github.com/Suppacha/team-engineering-skills-plugin/releases/tag/v2.2.0) แล้ว แต่ **ยังไม่เปิดใช้งานทั้งทีม** ระหว่างรอผล pilot จริง คู่มือนี้ใช้กับตัวอัปเดตที่ทีมดูแลสำหรับ Codex Desktop Personal เมื่อผู้ดูแลแจก ZIP ที่ตรวจ checksum แล้ว
+>
+> หากติดตั้งตัวอัปเดตและเปิดใช้งานไว้แล้ว ให้รอการเผยแพร่ 2.3.0 บน `stable` และรอบตรวจถัดไป ไม่ต้องติดตั้ง UI Journey Review แยก ตรวจ `status` แล้วเปิดแชตใหม่ตามขั้นตอนด้านล่าง
 
 ## ก่อนติดตั้ง
 

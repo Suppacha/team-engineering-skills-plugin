@@ -1,6 +1,6 @@
 # คู่มือผู้ดูแล release และ team-managed auto-update
 
-> **NOT ACTIVATED — ยังไม่เปิดใช้งาน:** repository ยังไม่มีหลักฐานว่าตั้ง protected environment, stable channel, release และ pilot ครบจริง เอกสารนี้เป็น runbook ไม่ใช่ใบรับรองการเปิดใช้ ให้คง ZIP เป็น fallback จนผ่านทั้ง Admin configuration และ [pilot สี่คู่](AUTO_UPDATE_PILOT_TH.md)
+> **NOT ACTIVATED — ยังไม่เปิดใช้งานทั้งทีม** การเผยแพร่ [v2.2.0](https://github.com/Suppacha/team-engineering-skills-plugin/releases/tag/v2.2.0) เปิดช่องทาง `stable` แล้ว ตรวจหลักฐานปัจจุบันทุกครั้งก่อนเผยแพร่รุ่นถัดไป เก็บ ZIP ไว้สำรองจนตรวจการตั้งค่าและ [pilot สี่คู่](AUTO_UPDATE_PILOT_TH.md) ครบ
 
 ขอบเขตที่ตั้งใจรับรองคือ **Codex Desktop Personal บน macOS/Windows** และ Claude Code รุ่น/ระบบปฏิบัติการที่ผ่าน pilot เท่านั้น company Workspace **PAUSED**; Codex CLI/IDE และ Claude/ChatGPT cloud ไม่ได้ถูกรับรองโดยอัตโนมัติ CLI เป็นกลไกภายในของ installer ไม่ใช่ work surface ที่รับรอง
 
@@ -62,8 +62,8 @@ Environment ต้องอนุญาตเฉพาะ branch `main` ผ่�
 
 ## เปิด pilot Codex Desktop Personal
 
-1. สร้าง updater ZIP ด้วย `python3 scripts/build-updater.py --output dist/team-updater-2.2.0.zip`; ตรวจ reproducibility, contents และ SHA-256 แล้วให้ Admin แจก ZIP ที่ review แล้วพร้อม checksum และ reviewed SHA ผ่านช่องทางแจกซอฟต์แวร์ที่ทีมอนุมัติแยกจาก GitHub protected release ห้ามแนบ ZIP/checksum หรือ asset เพิ่มใน release นั้น: publisher และ reader กำหนดให้มี **เพียง `release-record.json` หนึ่ง asset** เท่านั้น ไม่เปลี่ยน storage/access ของ protected release
-2. ผู้ดูแล release ต้องยืนยันว่า `v2.2.0` ยังไม่เคยเผยแพร่ หากมีแล้วให้เพิ่ม version ห้าม overwrite. Candidate ต้องตรง protected `stable`, release record `promoted`, tag/SHA และ digest ทุกจุด
+1. สำหรับการติดตั้งใหม่ สร้าง updater ZIP ด้วย `python3 scripts/build-updater.py --output dist/team-updater-2.3.0.zip` ตรวจ reproducibility, contents และ SHA-256 แล้วให้ Admin แจก ZIP ที่ review แล้วพร้อม checksum และ reviewed SHA ผ่านช่องทางแจกซอฟต์แวร์ที่ทีมอนุมัติแยกจาก GitHub protected release ห้ามแนบ ZIP/checksum หรือ asset เพิ่มใน release นั้น เพราะ publisher และ reader กำหนดให้มี **เพียง `release-record.json` หนึ่ง asset** เท่านั้น ผู้ที่ใช้ updater รุ่นเดิมอยู่ไม่ต้องลงซ้ำเพื่อรับการเปลี่ยนแปลงเฉพาะปลั๊กอิน
+2. ก่อนเผยแพร่ ให้ยืนยันว่าเลขรุ่นใหม่ยังไม่เคยเผยแพร่ หากมีแล้วให้เพิ่ม version ห้าม overwrite หลังเผยแพร่ ตรวจว่า candidate ตรงกับ protected `stable`, release record `promoted`, tag/SHA และ digest ทุกจุด
 3. ให้ operator ที่อนุมัติใช้ [คู่มือติดตั้ง Personal](PERSONAL_AUTO_UPDATE_TH.md) บน isolated macOS/Windows ด้วยสิทธิ์ผู้ใช้ปกติ Initial install ผ่านก่อนเปิด scheduler
 4. ตรวจ scheduler logon + 4 ชั่วโมง, sleep/offline/reconnect, `status`/`pause`/`resume`/`uninstall-updater`, previous package และ `repair-required`; แยก installed evidence จาก loaded evidenceในแชตใหม่
 5. Windows ต้องใช้เครื่องจริงที่มี Codex Desktop และ NTFS. ผล Windows CI หรือ CLI ไม่แทน Desktop/native-client pilot

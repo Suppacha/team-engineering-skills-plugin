@@ -3,3 +3,5 @@
 
 # The test-design workbook is a binary payload and must never be newline-filtered.
 *.xlsx -text
+*.png -text
+*.woff2 -text

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "owner": "Suppacha",
   "standards": {
     "ai-usage.md": "3305c0c55d1248b14ba99bfbf6cbfa8652448d378d85810d8b0308596b01a79e",
@@ -135,6 +135,16 @@
         "Specify UI screens, workflows, roles, states, validation, permissions, responsiveness, or accessibility"
       ],
       "tree_sha256": "8f930fee59e1313a81f5ed1932db1a6e376c82fd69413491416da788a45b5cd0"
+    },
+    {
+      "name": "ui-journey-review",
+      "version": "0.3.0",
+      "owner": "Suppacha",
+      "routes": [
+        "Review implemented UI as a user flow using real screenshots, branches, errors and retries",
+        "Compare before and after screen states in a working feature"
+      ],
+      "tree_sha256": "8b8c3eb3f889760e1cf20cb2fdabce829c37c7345206de1909263b85e4e01753"
     },
     {
       "name": "variant-analysis",

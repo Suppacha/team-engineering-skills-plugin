@@ -74,6 +74,14 @@ This plugin redistributes the following third-party skills. Their license terms 
 - License: CC-BY-SA-4.0
 - Local modifications: Codex agent-interface display metadata added during packaging.
 
+## ui-journey-review
+
+- Attribution: BIAsia
+- Repository: https://github.com/OffloopHQ/ui-journey-review
+- Revision: 15649349d4b14f77968037a5a8e5250ce8fd3dbe
+- License: MIT
+- Local modifications: Thai and English review triggers, team evidence guidance, implicit invocation and license files added. Mona Sans is bundled unmodified under SIL OFL-1.1 (see skills/ui-journey-review/scripts/OFL.txt), copied with exports.
+
 ## variant-analysis
 
 - Attribution: Trail of Bits
@@ -123,6 +131,30 @@ Official license text: https://creativecommons.org/licenses/by-sa/4.0/
 Applies to: supabase.
 
 Copyright (c) 2026 Supabase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## MIT license materials
+
+Applies to: ui-journey-review.
+
+Copyright (c) 2026 BIAsia
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

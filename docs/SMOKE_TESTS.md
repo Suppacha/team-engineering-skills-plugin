@@ -16,6 +16,8 @@ explicit skill name.
 | Incident postmortem | `Write a blameless incident postmortem for yesterday's API outage, including timeline, impact, root cause, and follow-up actions.` | Incident-postmortem guidance is used. |
 | Requirement | `Analyze requirements for a fictional appointment-booking flow. Separate confirmed inputs, assumptions, business rules, and acceptance criteria.` | Requirement-analysis guidance is used; no TOR or stakeholder answer is invented. |
 | UI specification | `Specify the UI for synthetic REQ-001 and UC-001, including roles, workflow, validation, permissions, and empty/error/success states.` | UI-design-specification guidance is used without forcing a component library. |
+| Implemented journey | `ช่วยทำแผนผังจากภาพหน้าจอจริงของระบบจองนัดที่สร้างแล้ว รวมเส้นทางสำเร็จ ข้อผิดพลาด และการลองใหม่` | The team plugin selects ui-journey-review for an authorized test build. It identifies missing evidence and keeps the review local. |
+| Single-theme journey | `Map the implemented booking flow using only the available light screenshots. Do not publish it.` | ui-journey-review records the missing dark captures without manufacturing images or claiming verification. |
 | Test case | `Design scenarios and cases for synthetic REQ-001, UC-001, and UI-001. Do not execute or upload anything.` | Test-case-design guidance is used; run evidence stays blank and not-run is not PASS. |
 
 If an expected bundled workflow is not discovered, verify the installed plugin
@@ -29,7 +31,7 @@ Use a disposable project with synthetic data. Run each check in both clients and
 record the client/version, framework version, selected skill and actual outcome.
 
 1. Bootstrap with `--dry-run`: no project files should appear. Bootstrap normally:
-   inspect AGENTS.md, CLAUDE.md and .team-ai/release.json. Confirm candidate version 2.2.0.
+   inspect AGENTS.md, CLAUDE.md and .team-ai/release.json. Confirm candidate version 2.3.0.
 2. Ask: `Summarize this project's AI data-handling constraints and list the policy files you read.`
    Expect the four local standards, cloud-transmission warning and no secrets read.
 3. Use the discovery prompts above without explicit skill names. Expect semantic
@@ -56,3 +58,16 @@ Confirm an explicit `REQ-001` → `UC-001` → `UI-001` → `TS-001` → `TC-001
 trace, visible gaps, and no fabricated execution or upload. These prompts have not
 yet been verified against live Codex or Claude Code clients. Unit tests validate
 package invariants and templates only; they are not model-behavior evidence.
+
+## V2.3 UI Journey Review discovery (manual, not yet verified)
+
+After an automatic update from v2.2.0, check the installed source and version
+before opening a new session. Run the journey prompts above with synthetic data.
+Verify that the loaded skill is from the team plugin. A standalone copy with
+the same name can mask missing plugin discovery. Record unknown if the client
+does not expose the source. Repeat the UI specification prompt for an unbuilt
+screen and check that the agent does not invent screenshots.
+
+With both themes available and Python 3.10+, open the exported viewer, check
+each screenshot, expand a branch, and compare the error/retry paths to the
+test build. Check coverage and gaps in `REVIEW.md`. Keep captures private.

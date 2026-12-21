@@ -1,8 +1,8 @@
 # Team AI Operating Framework — V2
 
 `team-engineering-skills-marketplace` distributes the `team-engineering-skills`
-plugin candidate version `2.2.0` for Codex/ChatGPT plugin-capable clients and Claude Code.
-It combines 15 licensed skills with shared policies, task routes, project bootstrap
+plugin candidate version `2.3.0` for Codex/ChatGPT plugin-capable clients and Claude Code.
+It combines 16 licensed skills with shared policies, task routes, project bootstrap
 and a reviewed change process. Individual developers use their own approved accounts.
 
 เริ่มใช้งานภาษาไทย: [Quick User Manual — เลือกอ่านเฉพาะ Tool ที่ใช้](docs/QUICKSTART_TH.md).
@@ -17,6 +17,7 @@ Do not commit company secrets or private project information here.
 - Decentralized execution in the client the developer selects; no automatic provider switching or shared accounts.
 - Advisory skill selection from task intent, with an explicit unavailable-skill fallback.
 - Traceable requirement analysis, UI specification, and test-case design with reusable synthetic templates.
+- [UI Journey Review](https://github.com/OffloopHQ/ui-journey-review/tree/v0.3.0) maps implemented screens, decisions, errors and retries using real captures. Its local viewer builder needs Python 3.10+ and paired light/dark screenshots.
 - Offline project policy snapshots and version/hash evidence.
 - Manual sanitized Issues → owner review → PR checks → deliberate release artifact builds.
 
@@ -31,7 +32,7 @@ standard-library only. Build and extract a trusted release:
 
 ```sh
 ./scripts/build-release.sh
-unzip dist/team-engineering-skills-marketplace-2.2.0.zip -d /path/to/team-engineering-skills-marketplace-2.2.0
+unzip dist/team-engineering-skills-marketplace-2.3.0.zip -d /path/to/team-engineering-skills-marketplace-2.3.0
 ```
 
 The extracted directory is the marketplace root, containing both
@@ -44,7 +45,7 @@ The extracted directory is the marketplace root, containing both
 For Codex clients with the plugin CLI:
 
 ```sh
-codex plugin marketplace add /path/to/team-engineering-skills-marketplace-2.2.0
+codex plugin marketplace add /path/to/team-engineering-skills-marketplace-2.3.0
 codex plugin add team-engineering-skills@team-engineering-skills-marketplace
 ```
 
@@ -57,6 +58,11 @@ depends on the client/account; this is not a universal installation path for
 every ChatGPT surface. Start a **new session** after installation.
 
 ### Update
+
+The [v2.2.0 release](https://github.com/Suppacha/team-engineering-skills-plugin/releases/tag/v2.2.0)
+established the protected channel. Each new version, including v2.3.0, needs
+three-OS CI and approved promotion to `stable` before clients can receive it.
+Existing users with the updater enabled need no separate skill installation.
 
 The team updater checks protected `stable` at logon and every four hours. Sleep,
 shutdown, or offline periods delay delivery. Installed state is not proof that an
@@ -116,6 +122,12 @@ instructions/snapshot through a PR. No automatic migration or force option exist
 
 ## Automatic invocation and discovery
 
+Try “Map the implemented booking flow with screenshots, including errors and retries.”
+The client can select `ui-journey-review` for this task. For a proposed interface
+without a working build, ask for a UI specification instead. If you already have a
+standalone copy of the skill, check the selected source before attributing the
+result to the team plugin.
+
 The clients can select skills from their descriptions; the bootstrapped routing
 table adds intent guidance. This is model-driven, not a deterministic keyword
 router, and discovery is not guaranteed. It does not automatically launch or
@@ -167,7 +179,7 @@ allowlist and excludes candidate payloads, credentials, pilot data, caches, and
 internal reports:
 
 ```sh
-python3 scripts/build-updater.py --output dist/team-updater-2.2.0.zip
+python3 scripts/build-updater.py --output dist/team-updater-2.3.0.zip
 ```
 
 [Third-party notices](plugins/team-engineering-skills/THIRD_PARTY_NOTICES.md)

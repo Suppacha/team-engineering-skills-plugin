@@ -2,12 +2,18 @@
 
 All notable changes to this marketplace are documented here.
 
-## 2.2.0 - 2026-09-17 (candidate; not activated)
+## 2.3.0 (candidate)
+
+- Adds UI Journey Review from OffloopHQ v0.3.0 for screenshot-based review of implemented journeys, including error and recovery paths.
+- Enables implicit selection for relevant review requests and adds discovery checks for Codex and Claude Code. The other 15 skills retain their versions and payloads.
+- Configured clients follow the protected stable channel after promotion. Existing updater installations and project snapshots are left in place. Maintainer sync preserves the reviewed skill and its bundled license files.
+
+## 2.2.0 - 2026-09-18 ([published](https://github.com/Suppacha/team-engineering-skills-plugin/releases/tag/v2.2.0))
 
 - Adds fail-closed candidate, CI, approval, and stable-channel promotion gates with least-privilege release writes.
-- Adds a reproducible allowlisted updater runtime ZIP, Personal macOS/Windows installation guide, and team-managed scheduler runbooks while leaving every activation and pilot result explicitly NOT RUN.
+- Adds a reproducible allowlisted updater runtime ZIP, Personal macOS/Windows installation guide, and team-managed scheduler runbooks. Native pilot results remain NOT RUN.
 - Keeps company Workspace rollout paused and distinguishes installed state from proof that a new Codex Desktop chat loaded the update.
-- Preserves all 15 skill payload hashes and skill versions; this candidate adds a local personal updater runtime and its tests, distribution, release controls, and documentation. Runtime implementation is not activation or native Desktop pilot evidence.
+- Preserves all 15 skill payload hashes and skill versions.
 
 ## 2.1.0 - 2026-09-15
 

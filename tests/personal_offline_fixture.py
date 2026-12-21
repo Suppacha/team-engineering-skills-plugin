@@ -37,18 +37,37 @@ def main():
         git("add", ".")
         git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "fixture")
         return git("rev-parse", "HEAD")
-    first = commit()
+    # Make a synthetic older package missing the new skill. Restore the exact
+    # candidate bytes for the upgrade, including its license and route evidence.
     plugin = source / "plugins/team-engineering-skills"
+    journey = Path("skills/ui-journey-review")
+    shutil.rmtree(plugin / journey)
+    lock = source / "config/skills-lock.json"
+    entries = json.loads(lock.read_bytes())
+    entries["skills"] = [s for s in entries["skills"] if s["name"] != journey.name]
+    lock.write_text(json.dumps(entries), encoding="utf-8")
+    sync = runpy.run_path(str(extracted / "scripts/sync-skills.py"))
+    (plugin / "THIRD_PARTY_NOTICES.md").write_bytes(sync["render_notices"](entries["skills"]).encode())
     for path in (plugin / "registry.json", plugin / ".codex-plugin/plugin.json",
                  plugin / ".claude-plugin/plugin.json"):
         data = json.loads(path.read_bytes())
-        data["version"] = "2.2.1"
+        data["version"] = "2.2.0"
+        if path.name == "registry.json":
+            data["skills"] = [s for s in data["skills"] if s["name"] != journey.name]
         path.write_text(json.dumps(data), encoding="utf-8")
-    (plugin / "VERSION").write_text("2.2.1\n", encoding="utf-8")
+    (plugin / "VERSION").write_bytes(b"2.2.0\n")
     catalog = source / ".claude-plugin/marketplace.json"
     data = json.loads(catalog.read_bytes())
-    data["plugins"][0]["version"] = "2.2.1"
+    data["plugins"][0]["version"] = "2.2.0"
     catalog.write_text(json.dumps(data), encoding="utf-8")
+    first = commit()
+    for path in (plugin, lock, catalog):
+        original = repository / path.relative_to(source)
+        if path.is_dir():
+            shutil.copytree(original, path, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        else:
+            shutil.copy2(original, path)
     second = commit()
     selected = {"sha": first}
     prefix = "/repos/Suppacha/team-engineering-skills-plugin"
@@ -171,7 +190,10 @@ def main():
         assert not (root / "previous").exists()
         selected["sha"] = second
         update = invoke("install", *install_args)
-        assert update["installed_version"] == "2.2.1"
+        assert update["installed_version"] == "2.3.0"
+        cache = Path(Store(root).read_state()["installed"]["cache"]["installed_path"])
+        assert (cache / journey / "SKILL.md").read_bytes() == (plugin / journey / "SKILL.md").read_bytes()
+        assert not (root / "previous/plugins/team-engineering-skills" / journey).exists()
         assert (root / "previous/plugins/team-engineering-skills/VERSION").read_text().strip() == "2.2.0"
         count = len(mutations)
         invoke("install", *install_args)
@@ -208,7 +230,7 @@ def main():
         assert invoke("repair-verify")["last_result"] == "repair-verified"
         assert not store.read_state()["repair_required"]
         invoke("resume")
-        store.write_journal({"schema": 1, "phase": "installing", "version": "2.2.1", "sha": second, "initial": False})
+        store.write_journal({"schema": 1, "phase": "installing", "version": "2.3.0", "sha": second, "initial": False})
         invoke("pause")
         assert not schedule.active and store.read_journal()["phase"] == "installing"
         assert invoke("status")["last_result"] == "repair-required"

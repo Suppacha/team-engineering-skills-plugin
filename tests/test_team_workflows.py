@@ -7,6 +7,9 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -131,6 +134,40 @@ def workbook_rows(path):
 
 
 class TeamWorkflowPackageTests(unittest.TestCase):
+    def test_journey_discovery_and_portable_export(self):
+        skill = SKILLS / "ui-journey-review"
+        header = (skill / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+        for trigger in ("implemented UI", "ภาพหน้าจอจริง"):
+            self.assertIn(trigger, header)
+        agent = (skill / "agents/openai.yaml").read_text(encoding="utf-8")
+        self.assertIn("allow_implicit_invocation: true", agent)
+        self.assertIn("$ui-journey-review", agent)
+        with tempfile.TemporaryDirectory() as temporary:
+            site = Path(temporary) / "example"
+            subprocess.run([sys.executable, "-B", str(skill / "scripts/build.py"),
+                            str(skill / "assets/examples/viewer-walkthrough/journey.json"),
+                            "--output", str(site)], check=True, capture_output=True)
+            for name in ("index.html", "journey.js", "journey.css", "mona-sans.woff2",
+                         "LICENSE.txt", "OFL.txt", "build-manifest.json"):
+                self.assertGreater((site / name).stat().st_size, 0)
+            self.assertEqual(len(list((site / "assets").rglob("*.png"))), 4)
+
+    def test_sync_preserves_reviewed_journey_instead_of_global_copy(self):
+        module = load_module("scripts/sync-skills.py", "sync_journey_test")
+        name = "ui-journey-review"
+        entry = next(s for s in module.load_lock() if s["name"] == name)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            module.plugin_root = root / "plugin"
+            packaged = module.plugin_root / "skills" / name
+            shutil.copytree(SKILLS / name, packaged)
+            external = root / "global"
+            external.mkdir()
+            module.load_lock = lambda: [entry]
+            with mock.patch.dict("os.environ", {"CODEX_SKILLS_SOURCE": str(external)}):
+                module.sync()
+            self.assertEqual(tree_digest(packaged), tree_digest(SKILLS / name))
+
     def test_three_workflow_skills_are_standalone_and_locally_linked(self):
         for name in NEW_SKILLS:
             with self.subTest(skill=name):
@@ -183,7 +220,7 @@ class TeamWorkflowPackageTests(unittest.TestCase):
             self.assertFalse(sheet_rows[1:], "blank workbook must contain headers only")
             self.assertTrue(evidence_columns.intersection(sheet_rows[0]))
 
-    def test_lock_registry_payload_and_candidate_surfaces_agree_on_v2_2(self):
+    def test_lock_registry_payload_and_candidate_surfaces_agree_on_v2_3(self):
         lock = json.loads(LOCK.read_text(encoding="utf-8"))["skills"]
         registry = json.loads((PLUGIN / "registry.json").read_text(encoding="utf-8"))
         lock_names = {entry["name"] for entry in lock}
@@ -191,7 +228,7 @@ class TeamWorkflowPackageTests(unittest.TestCase):
         payload_names = {path.name for path in SKILLS.iterdir() if path.is_dir()}
         self.assertEqual(lock_names, registry_names)
         self.assertEqual(lock_names, payload_names)
-        self.assertEqual(len(lock_names), 15)
+        self.assertEqual(len(lock_names), 16)
         self.assertTrue(NEW_SKILLS.issubset(lock_names))
         for entry in lock:
             if entry["name"] in NEW_SKILLS:
@@ -213,7 +250,7 @@ class TeamWorkflowPackageTests(unittest.TestCase):
                 if entry["name"] == "team-engineering-skills"
             ),
         }
-        self.assertEqual(candidate_versions, {"2.2.0"})
+        self.assertEqual(candidate_versions, {"2.3.0"})
 
     def test_sync_keeps_repository_owned_skills_without_global_copies(self):
         module = load_module("scripts/sync-skills.py", "sync_skills_v21_test")
