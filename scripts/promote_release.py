@@ -12,6 +12,7 @@ import sys
 sys.dont_write_bytecode = True
 from release_github import GitHubClient, github_request
 from release_policy import check_candidate, validate_sha
+from release_writer import MissingDraftAsset, encoded
 
 ROOT = Path(__file__).resolve().parents[1]
 # Real reviewed 2.1.0 package, never a fabricated 0.0.0 baseline.
@@ -52,7 +53,13 @@ def publish_release(client, record):
     stable = client.read_stable()
     require(stable in (previous, candidate), "stable moved; fresh dispatch required")
     fresh = client.revalidate(candidate, previous, run_id)
-    saved = client.read_record(fresh["version"])
+    try:
+        saved = client.read_record(fresh["version"])
+    except MissingDraftAsset as gap:
+        require(stable == previous and stable != candidate, "cannot repair after stable movement")
+        saved = client.recover_draft(gap, fresh)
+        if saved is None:
+            return partial("draft-asset-unconfirmed")
     exists = matching(saved, fresh)
     require(stable != candidate or exists, "stable already candidate without matching prepared record")
     require(not exists or saved["state"] != "recorded" or stable == candidate,
@@ -66,6 +73,8 @@ def publish_release(client, record):
             saved = client.read_record(fresh["version"])
             if not matching(saved, fresh):
                 return partial("unprepared")
+        except MissingDraftAsset:
+            return partial("draft-asset-unconfirmed")
         except (RuntimeError, ValueError, OSError):
             return partial("unprepared")
     durable = saved["record"]
@@ -131,6 +140,39 @@ class PromotionClient:
 
     def read_record(self, version):
         return self.writer.read_record(version)
+
+    def recover_draft(self, gap, fresh):
+        """Reconstruct the original record from live evidence, never from dispatch overrides."""
+        release, record = gap.release, gap.record
+        author = release.get("author")
+        require(isinstance(author, dict) and author.get("type") == "Bot"
+                and author.get("id") == 330663614 and author.get("login") == "pd-team-skills-writer[bot]"
+                and release.get("name") == "v" + fresh["version"], "unexpected draft author or name")
+        original = record["run_id"]
+        require(original != fresh["run_id"], "fresh approval required")
+        approval = self.reader.previous_approval(original, fresh["candidate_sha"],
+            fresh["approval"]["environment_id"], record["approval"].get("observed_at"))
+        expected = dict(fresh, run_id=original, run_url=approval["url"], approval=approval)
+        require(encoded(record) == encoded(expected), "original release evidence differs")
+        current = self.reader.collect_approval(fresh["run_id"], fresh["candidate_sha"])
+        require(dict(current, observed_at=fresh["approval"]["observed_at"]) == fresh["approval"],
+                "fresh approval changed")
+        again = self.writer._release(release["tag_name"])
+        fields = ("id", "tag_name", "target_commitish", "name", "draft", "prerelease", "body", "author")
+        require(again and all(again.get(k) == release.get(k) for k in fields), "draft changed")
+        self.writer._metadata(again, fresh["version"])
+        require(self.reader.read_stable() == fresh["previous_stable_sha"], "stable changed during repair")
+        if not self.writer._asset_matches(again, expected):
+            try:
+                self.writer.upload_record(again, expected)
+            except (RuntimeError, ValueError, OSError):
+                return None
+        after = self.writer._release(release["tag_name"])
+        require(after and all(after.get(k) == release.get(k) for k in fields), "draft changed after repair")
+        saved = self.read_record(fresh["version"])
+        require(saved and saved["state"] == "prepared" and encoded(saved["record"]) == encoded(expected),
+                "repaired record differs")
+        return saved
 
     def prepare_record(self, record):
         self.writer.prepare_record(record)

@@ -387,6 +387,12 @@ class GitHubClient:
                                           and r["parameters"]["update_allows_fetch_and_merge"] is False)) for r in rules)
                  and {r["type"] for r in rules} == required, "unknown or incomplete effective stable protection")
         self._admin(env, sorted({r["ruleset_id"] for r in rules}))
+        evidence = self._review(run_id, candidate_sha, env["id"])
+        _require(self.get_json(self.prefix + f"/actions/runs/{run_id}") == run, "promotion run changed during approval collection")
+        return evidence
+
+    def _review(self, run_id, candidate_sha, environment_id):
+        environment = self.policy["environment"]
         reviews = self.get_pages(self.prefix + f"/actions/runs/{run_id}/approvals")
         matches = []
         for review in reviews:
@@ -394,21 +400,57 @@ class GitHubClient:
                      and isinstance(review.get("user"), dict) and review.get("state") in ("approved", "rejected"), "unknown review evidence shape")
             for reviewed_env in review["environments"]:
                 _require(isinstance(reviewed_env, dict), "unknown reviewed environment")
-                if reviewed_env.get("id") == env["id"]:
+                if reviewed_env.get("id") == environment_id:
                     _require(reviewed_env.get("name") == environment, "reviewed environment mismatch")
                     matches.append(review)
         # No timestamps or ordering guarantee: ambiguous multiple reviews reject.
         _require(len(matches) == 1 and matches[0]["state"] == "approved", "missing, rejected or ambiguous environment approval")
         review = matches[0]
         evidence = {"repository": self.policy["repository"], "run_id": run_id, "candidate_sha": candidate_sha,
-                    "environment_id": env["id"], "environment_name": environment,
+                    "environment_id": environment_id, "environment_name": environment,
                     "reviewer_github_id": review["user"].get("id"), "reviewer_login": review["user"].get("login"),
                     "state": review["state"], "observed_at": datetime.now(timezone.utc).isoformat(),
                     "url": f'https://github.com/{self.policy["repository"]}/actions/runs/{run_id}',
                     "binding": "trusted-run-name-first-attempt", "admin_evidence_reference": self.admin_evidence["evidence_reference"]}
         _require(not check_approval(evidence, self.policy, run_id, candidate_sha), "reviewer approval does not match activation policy")
-        _require(self.get_json(self.prefix + f"/actions/runs/{run_id}") == run, "promotion run changed during approval collection")
         return evidence
+
+    def previous_approval(self, run_id, candidate, environment_id, observed_at):
+        """Recover provenance only for a failed, approved first-attempt publisher."""
+        _require(_positive(run_id), "invalid past run")
+        path = self.prefix + f"/actions/runs/{run_id}/attempts/1"
+        run = self.get_json(path)
+        self._run_identity(run, self._workflow(PROMOTE_WORKFLOW), PROMOTE_WORKFLOW, "workflow_dispatch")
+        _require(run["id"] == run_id and run["run_attempt"] == 1
+                 and run.get("display_title") == "Promote " + candidate
+                 and run.get("status") == "completed" and run.get("conclusion") == "failure",
+                 "original promotion differs")
+        jobs = self.get_pages(path + "/jobs?per_page=100")
+        _require(len(jobs) == 2 and all(isinstance(j, dict) and j.get("run_id") == run_id
+                 and j.get("head_sha") == run["head_sha"] and j.get("run_attempt", 1) == 1
+                 and j.get("status") == "completed" for j in jobs), "original jobs differ")
+        by_name = {j["name"]: j for j in jobs}
+        _require(set(by_name) == {"preflight", "publish"} and by_name["preflight"]["conclusion"] == "success"
+                 and by_name["publish"]["conclusion"] == "failure", "original execution differs")
+        publish = by_name["publish"]
+        steps = [s for s in publish["steps"] if s.get("name") ==
+                 "Revalidate live evidence and publish without candidate execution"]
+        _require(len(steps) == 1 and steps[0].get("status") == "completed"
+                 and steps[0].get("conclusion") == "failure", "publisher step differs")
+
+        def timestamp(value):
+            _require(isinstance(value, str), "invalid original timestamp")
+            stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            _require(stamp.tzinfo is not None, "timezone missing")
+            return stamp
+
+        _require(timestamp(run["run_started_at"]) <= timestamp(by_name["preflight"]["started_at"])
+                 <= timestamp(by_name["preflight"]["completed_at"]) <= timestamp(publish["started_at"])
+                 <= timestamp(observed_at) <= timestamp(publish["completed_at"])
+                 <= timestamp(run["updated_at"]) <= datetime.now(timezone.utc), "original job timing differs")
+        evidence = self._review(run_id, candidate, environment_id)
+        _require(self.get_json(path) == run, "original attempt changed")
+        return dict(evidence, observed_at=observed_at)
 
     def _admin(self, env, ruleset_ids):
         admin = self.admin_evidence

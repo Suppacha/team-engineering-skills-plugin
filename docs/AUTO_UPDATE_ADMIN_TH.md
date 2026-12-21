@@ -60,6 +60,14 @@ Environment ต้องอนุญาตเฉพาะ branch `main` ผ่�
 
 หาก promotion แรกถูกปฏิเสธหรือ record ไม่ครบ ให้หยุดและแก้ gate/หลักฐาน ห้ามสร้าง branch ชั่วคราวเพื่อทำให้ provider import ผ่าน
 
+## กู้ร่างที่ขาด release-record.json สำหรับรุ่นถัดไป
+
+หากพบ `unprepared` หรือ `draft-asset-unconfirmed` ให้ตรวจร่างใน Releases และดูว่า tag ชี้ SHA เดิม ส่วน stable ยังเป็นรุ่นก่อนหน้า ห้ามแก้ร่าง อัปโหลดเอง หรือลบ tag
+
+เมื่อยืนยันว่าขาดเฉพาะไฟล์นี้ ให้เปิด **Promote reviewed stable release → Run workflow** จาก main ด้วย candidate SHA เดิมทั้ง 40 ตัว และให้ผู้ตรวจอนุมัติรอบใหม่ที่ team-plugin-stable ไม่ใช้ Re-run jobs หรือ workflow ซ่อมเฉพาะ v2.2.0
+
+ระบบตรวจผู้สร้างร่าง (บัญชีบอตของ App เดิม), การอนุมัติเดิมและใหม่, ผล CI, tag, SHA และข้อมูลของร่างก่อนเติมไฟล์เพียงครั้งเดียว แล้วตรวจ SHA-256 ก่อนเลื่อน stable และเผยแพร่ในรอบเดียว หากหลักฐานไม่ครบหรือขัดกันให้หยุดตรวจสอบ ไม่ลดเงื่อนไขการอนุมัติ
+
 ## เปิด pilot Codex Desktop Personal
 
 1. สำหรับการติดตั้งใหม่ สร้าง updater ZIP ด้วย `python3 scripts/build-updater.py --output dist/team-updater-2.3.0.zip` ตรวจ reproducibility, contents และ SHA-256 แล้วให้ Admin แจก ZIP ที่ review แล้วพร้อม checksum และ reviewed SHA ผ่านช่องทางแจกซอฟต์แวร์ที่ทีมอนุมัติแยกจาก GitHub protected release ห้ามแนบ ZIP/checksum หรือ asset เพิ่มใน release นั้น เพราะ publisher และ reader กำหนดให้มี **เพียง `release-record.json` หนึ่ง asset** เท่านั้น ผู้ที่ใช้ updater รุ่นเดิมอยู่ไม่ต้องลงซ้ำเพื่อรับการเปลี่ยนแปลงเฉพาะปลั๊กอิน
