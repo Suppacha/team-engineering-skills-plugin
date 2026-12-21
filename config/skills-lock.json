@@ -145,7 +145,7 @@
       "vendored": true,
       "attribution": "BIAsia",
       "notice": {"copyright": "Copyright (c) 2026 BIAsia", "license_file": "LICENSE.txt"},
-      "modifications": "Thai and English review triggers, team evidence guidance, implicit invocation and license files added. Mona Sans is bundled unmodified under SIL OFL-1.1 (see skills/ui-journey-review/scripts/OFL.txt), copied with exports."
+      "modifications": "Thai and English review triggers, team evidence guidance, implicit invocation, UTF-8 CLI output and license files added. Mona Sans is bundled unmodified under SIL OFL-1.1 (see skills/ui-journey-review/scripts/OFL.txt), copied with exports."
     },
     {
       "name": "variant-analysis",

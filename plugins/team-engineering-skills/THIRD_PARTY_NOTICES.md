@@ -80,7 +80,7 @@ This plugin redistributes the following third-party skills. Their license terms 
 - Repository: https://github.com/OffloopHQ/ui-journey-review
 - Revision: 15649349d4b14f77968037a5a8e5250ce8fd3dbe
 - License: MIT
-- Local modifications: Thai and English review triggers, team evidence guidance, implicit invocation and license files added. Mona Sans is bundled unmodified under SIL OFL-1.1 (see skills/ui-journey-review/scripts/OFL.txt), copied with exports.
+- Local modifications: Thai and English review triggers, team evidence guidance, implicit invocation, UTF-8 CLI output and license files added. Mona Sans is bundled unmodified under SIL OFL-1.1 (see skills/ui-journey-review/scripts/OFL.txt), copied with exports.
 
 ## variant-analysis
 

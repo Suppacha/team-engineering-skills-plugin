@@ -5,6 +5,7 @@ import hashlib
 from html import unescape
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -143,10 +144,13 @@ class TeamWorkflowPackageTests(unittest.TestCase):
         self.assertIn("allow_implicit_invocation: true", agent)
         self.assertIn("$ui-journey-review", agent)
         with tempfile.TemporaryDirectory() as temporary:
-            site = Path(temporary) / "example"
-            subprocess.run([sys.executable, "-B", str(skill / "scripts/build.py"),
-                            str(skill / "assets/examples/viewer-walkthrough/journey.json"),
-                            "--output", str(site)], check=True, capture_output=True)
+            site = Path(temporary) / "ตัวอย่าง"
+            result = subprocess.run(
+                [sys.executable, "-B", str(skill / "scripts/build.py"),
+                 str(skill / "assets/examples/viewer-walkthrough/journey.json"), "--output", str(site)],
+                capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1252"))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("ตัวอย่าง", result.stdout.decode("utf-8"))
             for name in ("index.html", "journey.js", "journey.css", "mona-sans.woff2",
                          "LICENSE.txt", "OFL.txt", "build-manifest.json"):
                 self.assertGreater((site / name).stat().st_size, 0)

@@ -144,7 +144,7 @@
         "Review implemented UI as a user flow using real screenshots, branches, errors and retries",
         "Compare before and after screen states in a working feature"
       ],
-      "tree_sha256": "8b8c3eb3f889760e1cf20cb2fdabce829c37c7345206de1909263b85e4e01753"
+      "tree_sha256": "d2e3d3649531a275c85090290857b9233c353c65c4f20f39168d802d3aa69e4c"
     },
     {
       "name": "variant-analysis",

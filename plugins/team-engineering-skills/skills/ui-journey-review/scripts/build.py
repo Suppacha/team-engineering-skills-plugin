@@ -10,6 +10,7 @@ import re
 import shutil
 import signal
 import struct
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
@@ -451,6 +452,8 @@ def serve_export(directory: Path, host: str = '127.0.0.1', port: int = 43192):
 
 
 if __name__ == '__main__':
+    # Captured Windows output may use a legacy encoding even with UTF-8 input.
+    sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('journey', type=Path, help='Journey JSON; asset paths are relative to this file')
     parser.add_argument('-o', '--output', type=Path, help='Dedicated generated review directory (required unless --validate or --serve is set)')
