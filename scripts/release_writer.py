@@ -7,12 +7,21 @@ by this workflow, not server-side WORM storage. The reader stays GET-only.
 import hashlib
 import json
 import re
+import time
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from release_policy import validate_sha, version_tuple
 
 MAX_RECORD = 64 * 1024
+
+
+class MissingDraftAsset(ValueError):
+    """Only an otherwise valid prepared draft with an empty asset list."""
+
+    def __init__(self, release, record):
+        super().__init__("prepared record missing JSON asset")
+        self.release, self.record = release, record
 
 
 def require(condition, message):
@@ -68,7 +77,8 @@ def writer_request(token, repository):
             host, raw = "https://api.github.com", encoded(body)
         req = Request(host + path, data=raw, method=method, headers={
             "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json", "X-GitHub-Api-Version": "2026-03-10",
+            "Content-Type": "application/json", "Content-Length": str(len(raw)),
+            "X-GitHub-Api-Version": "2026-03-10",
             "User-Agent": "team-plugin-release-publisher"})
         try:
             with opener.open(req, timeout=20) as response:
@@ -157,7 +167,9 @@ class ReleaseWriter:
         if release is None:
             return None
         body = self._metadata(release, version)
-        require(self._asset_matches(release, body["record"]), "prepared record missing JSON asset; manual repair required")
+        if not self._asset_matches(release, body["record"]):
+            require(release["draft"] and set(body) == {"state", "record"}, "invalid incomplete release")
+            raise MissingDraftAsset(release, body["record"])
         return {"record": body["record"], "state": "prepared" if release["draft"] else "recorded"}
 
     @staticmethod
@@ -166,7 +178,20 @@ class ReleaseWriter:
             action()
         except (RuntimeError, ValueError, OSError):
             pass
-        require(confirmed(), "write unconfirmed after readback; manual repair required")
+        # A just-created draft or asset may not yet appear on the list endpoint.
+        # Poll only on absence, never on conflicting evidence or a read error.
+        for delay in (0, 0.5, 1, 2, 4):
+            if delay:
+                time.sleep(delay)
+            if confirmed():
+                return
+        raise RuntimeError("write unconfirmed after readback; manual repair required")
+
+    def upload_record(self, release, record):
+        require(release["draft"] is True, "published release cannot gain an asset")
+        self._once(lambda: self.write("POST", self.prefix + f'/releases/{release["id"]}/assets?name=release-record.json',
+                                      encoded(record), upload=True),
+                   lambda: self._asset_matches(release, record))
 
     def prepare_record(self, record):
         tag = self._tag(record["version"])
@@ -187,10 +212,7 @@ class ReleaseWriter:
         body = self._metadata(release, record["version"])
         require(body["record"] == record, "existing release record cannot be overwritten")
         if not self._asset_matches(release, record):
-            require(release["draft"] is True, "published release cannot gain an asset")
-            self._once(lambda: self.write("POST", self.prefix + f'/releases/{release["id"]}/assets?name=release-record.json',
-                                          encoded(record), upload=True),
-                       lambda: self._asset_matches(release, record))
+            self.upload_record(release, record)
 
     def finalize_record(self, record, approval):
         release = self._release(self._tag(record["version"]))
